@@ -10,7 +10,7 @@ import time
 
 app = Flask(__name__)
 
-meme = MemeEngine('./static')
+meme = MemeEngine()
 
 
 def setup():

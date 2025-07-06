@@ -1,6 +1,5 @@
 import os
 import random
-import tempfile
 from typing import Tuple
 from PIL import Image, ImageDraw, ImageFont
 
@@ -8,34 +7,36 @@ from PIL import Image, ImageDraw, ImageFont
 class MemeEngine:
     """An engine to generate memes."""
 
-    offset_x = 50
-    offset_y = 50
+    quote_font_size = 35
+    author_font_size = 30
+    
+    # Define the vertical and horizontal shifts for the author text
+    # These shifts ensure that the author text is positioned below the quote text
+    # and has some space to the right.
+    horizontal_shift = 40
+    vertical_shift = 30
 
-    def __init__(self, output_dir: str):
+    def __init__(self):
         """Create a meme engine.
-
-        Args:
-          output_dir: The path to the folder where the edited image is saved.
         """
-        self.output_dir = output_dir
-        if not os.path.isdir(output_dir):
-            os.mkdir(output_dir)
-        self.font = "./src/MemeEngine/RAGE.TTF"
+        self.output_dir = "./src/static"
+        if not os.path.exists(self.output_dir):
+            os.makedirs(self.output_dir)
 
-    def make_meme(self, img_path: str, text: str, author: str, width: int = 500) -> str:
+    def make_meme(self, img_path: str, quote: str, author: str, width: int = 500) -> str:
         """Generate a meme.
 
         Args:
-          img_path: The path to the original image.
-          text: The text of the quote.
-          author: The author of the quote.
-          width: The width of the generated image.
+            img_path: The path to the original image.
+            text: The text of the quote.
+            author: The author of the quote.
+            width: The width of the generated image.
 
         Returns: The path to the edited image.
         """
         img_name = img_path.split("/")[-1].split(".")[0]
-        edited_img_path = f"{self.output_dir}/{img_name}_edited.jpg"
-        # edited_img_path = tempfile.NamedTemporaryFile()
+        edited_img = f"{img_name}_with_quote.jpg"
+        edited_img_path = f"{self.output_dir}/{edited_img}"
 
         with Image.open(img_path) as img:
             height = int(width * float(img.size[1]) / float(img.size[0]))
@@ -43,42 +44,71 @@ class MemeEngine:
 
             draw = ImageDraw.Draw(img)
 
-            text_font = MemeEngine.get_font(font_size=35)
-            author_font = MemeEngine.get_font(font_size=30)
+            quote_font = MemeEngine.get_font(font_size=MemeEngine.quote_font_size)
+            author_font = MemeEngine.get_font(font_size=MemeEngine.author_font_size)
             author = f" - {author}"
 
-            x_text, y_text, x_author, y_author = MemeEngine.get_origins(
-                draw, text, author, width, height, text_font, author_font)
+            x_quote, y_quote, x_author, y_author = MemeEngine.get_origins(
+                draw, quote, author, width, height, quote_font, author_font)
 
-            text_color = (0, 0, 0)  # Black color for text
-            draw.text((x_text, y_text), text,
-                      font=text_font, fill=text_color)
+            text_color = (255, 255, 255) # White text color
+            draw.text((x_quote, y_quote), quote,
+                      font=quote_font, fill=text_color)
             draw.text((x_author, y_author), author,
                       font=author_font, fill=text_color)
 
             img.save(edited_img_path)
 
-        return edited_img_path
+        return f"/static/{edited_img}"
 
     @staticmethod
     def get_font(font_size: int) -> ImageFont.FreeTypeFont:
+        """Get the font for the meme text.
+
+        Args:
+            font_size: The size of the font.
+
+        Returns:
+            An ImageFont object with the specified font size.
+        """
+
         return ImageFont.truetype(font="./src/MemeEngine/RAGE.TTF", size=font_size)
 
     @staticmethod
-    def get_origins(draw: ImageDraw, text: str, author: str, width: int,
-                    height: int, text_font: ImageFont.ImageFont, author_font: ImageFont) -> Tuple[int, int, int, int]:
+    def get_origins(draw: ImageDraw, quote_text: str, author_text: str, width: int,
+                    height: int, quote_font: ImageFont.FreeTypeFont, author_font: ImageFont.FreeTypeFont) -> Tuple[int, int, int, int]:
+        """Calculate the starting positions for the quote and author text.
 
-        left_text, top_text, right_text, bottom_text = draw.textbbox(
-            xy=(0, 0), text=text, font=text_font)
+        Args:
+            draw: The ImageDraw object.
+            quote_text: The quote text.
+            author_text: The author text.
+            width: The width of the image.
+            height: The height of the image.
+            quote_font: The font for the quote text.
+            author_font: The font for the author text.
 
-        _, _, right_author, bottom_author = draw.textbbox(xy=(
-            right_text + MemeEngine.offset_x, bottom_text + MemeEngine.offset_y), text=author, font=author_font)
+        Returns:
+            A tuple containing the x and y coordinates for the quote text 
+            and the x and y coordinates for the author text.
+        """
 
-        height_full_text = bottom_author - top_text
-        width_full_text = max(right_author, right_text) - left_text
+        # Calculate the bounding boxes for the quote and author text
+        _, _, quote_length, quote_height = draw.textbbox(
+            xy=(0, 0), text=quote_text, font=quote_font)
+        _, _, author_length, author_height = draw.textbbox(
+            xy=(0,0), text=author_text, font=author_font)
 
-        # FIXME: this does not work when the width_full_text > width or height_full_text > height
-        x = random.randint(0, width - width_full_text if width - width_full_text > 0 else 0)
-        y = random.randint(0, height - height_full_text if width - width_full_text > 0 else 0)
+        # Calculate the maximum width and height needed for the text
+        max_text_length = max(quote_length, author_length + MemeEngine.horizontal_shift)
+        text_height = quote_height + author_height + MemeEngine.vertical_shift
 
-        return x, y, x + MemeEngine.offset_x, y + MemeEngine.offset_y
+        # Ensure the text fits within the image dimensions
+        if max_text_length > width or text_height > height:
+            raise ValueError("Text does not fit in the image.")
+
+        # Calculate the x and y coordinates for the quote text and add some randomness
+        x = random.randint(0, width - max_text_length)
+        y = random.randint(0, height - text_height) + MemeEngine.quote_font_size
+
+        return x, y, x + MemeEngine.horizontal_shift, y + MemeEngine.vertical_shift
