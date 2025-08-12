@@ -1,5 +1,3 @@
-"""Provides."""
-
 from typing import List
 
 from .FileExtensionError import FileExtensionError
@@ -36,7 +34,6 @@ class TextIngestor(IngestorInterface):
                 if len(line) == 0:
                     continue
                 body, author = line.split(" - ")
-                new_quote = QuoteModel(body, author)
-                quotes.append(new_quote)
+                quotes.append(QuoteModel(body, author))
 
         return quotes

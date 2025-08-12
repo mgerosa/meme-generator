@@ -40,8 +40,7 @@ class PDFIngestor(IngestorInterface):
                 if len(line) == 0:
                     continue
                 body, author = line.split(" - ")
-                new_quote = QuoteModel(body, author)
-                quotes.append(new_quote)
+                quotes.append(QuoteModel(body, author))
 
         os.remove(temp_file_path)
 

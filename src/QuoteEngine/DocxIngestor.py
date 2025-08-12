@@ -1,5 +1,3 @@
-"""Provides."""
-
 from docx import Document
 from typing import List
 

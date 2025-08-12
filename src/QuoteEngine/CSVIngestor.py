@@ -31,7 +31,7 @@ class CSVIngestor(IngestorInterface):
         quotes = []
         df = pd.read_csv(path, header=0)
         for _, row in df.iterrows():
-            new_quote = QuoteModel(row["body"], row["author"])
-            quotes.append(new_quote)
+            quote = QuoteModel(row["body"], row["author"])
+            quotes.append(quote)
 
         return quotes

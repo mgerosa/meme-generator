@@ -1,6 +1,3 @@
-"""A module."""
-
-
 class QuoteModel:
     """A QuoteModel."""
 

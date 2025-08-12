@@ -1,8 +1,8 @@
 import argparse
 import os
 import random
+from MemeEngine import MemeEngine
 from QuoteEngine import Ingestor, QuoteModel
-import MemeEngine
 
 
 def generate_meme(path=None, body=None, author=None):
@@ -18,7 +18,7 @@ def generate_meme(path=None, body=None, author=None):
 
         img = random.choice(imgs)
     else:
-        img = path[0]
+        img = path
 
     if body is None:
         quote_files = ['./src/_data/DogQuotes/DogQuotesTXT.txt',
@@ -31,13 +31,9 @@ def generate_meme(path=None, body=None, author=None):
 
         quote = random.choice(quotes)
     else:
-        if author is None:
-            raise Exception('Author Required if Body is Used')
-        quote = QuoteModel.QuoteModel(body, author)
+        quote = QuoteModel(body, author)
 
-    print(quote)
-
-    meme = MemeEngine.MemeEngine('./tmp')
+    meme = MemeEngine("./src/static")
     path = meme.make_meme(img, quote.body, quote.author)
     return path
 
@@ -51,4 +47,5 @@ if __name__ == "__main__":
     parser.add_argument("--author", help="quote author to add to the image")
 
     args = parser.parse_args()
-    generate_meme(args.path, args.body, args.author)
+    path = generate_meme(args.path, args.body, args.author)
+    print("Meme image saved at:", f"./src/{path}")

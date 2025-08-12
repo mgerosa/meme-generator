@@ -1,16 +1,13 @@
 import random
 import os
 import requests
-from typing import List
 from flask import Flask, render_template, abort, request
-from QuoteEngine import QuoteModel, Ingestor
 from MemeEngine import MemeEngine
-
-import time
+from QuoteEngine import Ingestor
 
 app = Flask(__name__)
 
-meme = MemeEngine()
+meme = MemeEngine("./src/static")
 
 
 def setup():
@@ -46,6 +43,7 @@ def meme_rand():
     path = meme.make_meme(img, quote.body, quote.author)
     return render_template('meme.html', path=path)
 
+
 @app.route('/create', methods=['GET'])
 def meme_form():
     """ User input for meme information """
@@ -56,15 +54,18 @@ def meme_form():
 def meme_post():
     """ Create a user defined meme """
 
-    # @TODO:
-    # 1. Use requests to save the image from the image_url
-    #    form param to a temp local file.
-    # 2. Use the meme object to generate a meme using this temp
-    #    file and the body and author form paramaters.
-    # 3. Remove the temporary saved image.
+    image_url = request.form.get('image_url')
+    image_name = image_url.split('/')[-1]
+    image_path = f"./src/static/{image_name}"
 
-    path = None
+    r = requests.get(image_url, verify=False)
+    with open(image_path, 'wb') as file:
+        file.write(r.content)
 
+    body = request.form.get('body')
+    author = request.form.get('author')
+    path = meme.make_meme(image_path, body, author)
+    os.remove(image_path)
     return render_template('meme.html', path=path)
 
 
