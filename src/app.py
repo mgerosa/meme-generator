@@ -54,19 +54,32 @@ def meme_form():
 def meme_post():
     """ Create a user defined meme """
 
-    image_url = request.form.get('image_url')
-    image_name = image_url.split('/')[-1]
-    image_path = f"./src/static/{image_name}"
+    try:
+        image_url = request.form.get('image_url')
+        r = requests.get(image_url, verify=False)
+        r.raise_for_status()
 
-    r = requests.get(image_url, verify=False)
-    with open(image_path, 'wb') as file:
-        file.write(r.content)
+        image_name = _get_image_name(r)
+        image_path = f"./src/static/{image_name}"
+        with open(image_path, 'wb') as file:
+            file.write(r.content)
+    except Exception:
+        return render_template('error.html', message=f"Failed to fetch image from URL: {image_url}.")
 
     body = request.form.get('body')
     author = request.form.get('author')
-    path = meme.make_meme(image_path, body, author)
-    os.remove(image_path)
-    return render_template('meme.html', path=path)
+    try:
+        path = meme.make_meme(image_path, body, author)
+        os.remove(image_path)
+        return render_template('meme.html', path=path)
+    except Exception:
+        return render_template('error.html', message="Failed to create meme. Image file may be invalid or may not "
+                               "have been retrieved or processed correctly.")
+
+
+def _get_image_name(r):
+    """ Extract image name from response headers """
+    return r.headers['Content-Disposition'].split('filename=')[-1].strip('"')
 
 
 if __name__ == "__main__":

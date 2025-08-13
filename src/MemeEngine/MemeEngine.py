@@ -22,7 +22,12 @@ class MemeEngine:
         """Create a meme engine.
         """
         self.output_dir = output_dir
-        if not os.path.exists(self.output_dir):
+        if os.path.exists(self.output_dir):
+            # Clear the output directory
+            for file in os.listdir(self.output_dir):
+                os.remove(os.path.join(self.output_dir, file))
+        else:
+            # Create the output directory
             os.makedirs(self.output_dir)
 
     def make_meme(self, img_path: str, quote: str, author: str, width: int = 500) -> str:
