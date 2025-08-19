@@ -1,6 +1,3 @@
-"""A module."""
-
-
 from .FileExtensionError import FileExtensionError
 from .Ingestor import Ingestor
 from .CSVIngestor import CSVIngestor
