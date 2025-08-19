@@ -1,3 +1,4 @@
+import certifi
 import random
 import os
 import requests
@@ -56,13 +57,13 @@ def meme_post():
 
     try:
         image_url = request.form.get('image_url')
-        r = requests.get(image_url, verify=False)
-        r.raise_for_status()
+        response = requests.get(image_url, certifi.where())
+        response.raise_for_status()
 
-        image_name = _get_image_name(r)
+        image_name = _get_image_name(response)
         image_path = f"./src/static/{image_name}"
         with open(image_path, 'wb') as file:
-            file.write(r.content)
+            file.write(response.content)
     except Exception:
         return render_template('error.html', message=f"Failed to fetch image from URL: {image_url}.")
 
@@ -77,9 +78,9 @@ def meme_post():
                                "have been retrieved or processed correctly.")
 
 
-def _get_image_name(r):
+def _get_image_name(response):
     """ Extract image name from response headers """
-    return r.headers['Content-Disposition'].split('filename=')[-1].strip('"')
+    return response.headers['Content-Disposition'].split('filename=')[-1].strip('"')
 
 
 if __name__ == "__main__":
