@@ -42,13 +42,13 @@ def meme_rand():
     img = random.choice(imgs)
     quote = random.choice(quotes)
     path = meme.make_meme(img, quote.body, quote.author)
-    return render_template('meme.html', path=path)
+    return render_template('meme.html', path=path, mode='random')
 
 
 @app.route('/create', methods=['GET'])
 def meme_form():
     """ User input for meme information """
-    return render_template('meme_form.html')
+    return render_template('meme_form.html', mode='creator')
 
 
 @app.route('/create', methods=['POST'])

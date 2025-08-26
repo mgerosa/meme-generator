@@ -29,8 +29,8 @@
         {% block body %}{% endblock %}
 
         <div class="nav">
-            <a class="btn btn-primary" href="{{url_for('meme_rand')}}">Random</a>
-            <a class="btn btn-outline-primary" href="{{url_for('meme_form')}}">Creator</a>    
+            <a class="btn {% if mode == 'random' %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{{url_for('meme_rand')}}">Random</a>
+            <a class="btn {% if mode == 'creator' %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{{url_for('meme_form')}}">Creator</a>    
         </div>
     </body>
 </html>
